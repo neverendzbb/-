@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书管理系统 - 登录</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-header">
+            <div class="logo-icon">
+                <i class="fas fa-book"></i>
+            </div>
+            <h1>图书管理系统</h1>
+            <p>请登录以继续使用系统</p>
+        </div>
+        <div class="login-card">
+            <div class="login-error" id="loginError">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="errorMsg">账号或密码错误</span>
+            </div>
+            <form id="loginForm" autocomplete="off">
+                <div class="form-group">
+                    <label>管理员账号</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="account" placeholder="请输入管理员账号" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>登录密码</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" placeholder="请输入登录密码" required>
+                    </div>
+                </div>
+                <button type="submit" class="login-btn" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span>登 录</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const loginBtn = document.getElementById('loginBtn');
+        const loginError = document.getElementById('loginError');
+        const errorMsg = document.getElementById('errorMsg');
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const account = document.getElementById('account').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            if (!account || !password) {
+                showError('请输入账号和密码');
+                return;
+            }
+
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 登录中...';
+
+            try {
+                const res = await api.login(account, password);
+                if (res.code === 200) {
+                    localStorage.setItem('admin', JSON.stringify(res.data));
+                    window.location.href = 'index.html';
+                } else {
+                    showError(res.msg || '账号或密码错误');
+                    loginBtn.disabled = false;
+                    loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> 登 录';
+                }
+            } catch (err) {
+                showError('网络连接失败，请检查服务器');
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> 登 录';
+            }
+        });
+
+        function showError(msg) {
+            errorMsg.textContent = msg;
+            loginError.classList.add('show');
+            setTimeout(() => loginError.classList.remove('show'), 3000);
+        }
+    </script>
+</body>
+</html>

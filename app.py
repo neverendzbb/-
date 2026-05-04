@@ -68,8 +68,8 @@ def book_list():
 
 @app.route('/api/book/add', methods=['POST'])
 def book_add():
-    d = request.json
-    conn = get_db_connection()
+    d=request.json
+    conn=get_db_connection()
     with conn.cursor() as cursor:
         cursor.execute("""
             INSERT INTO book(isbn, book_name, author, publisher, publish_date, price, stock, category_id)
@@ -100,7 +100,7 @@ def book_delete(id):
         conn.commit()
     conn.close()
     return jsonify({"code":200,"msg":"删除成功"})
-
+ 
 # ------------------- 读者管理 -------------------
 @app.route('/api/reader/list')
 def reader_list():
