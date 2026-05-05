@@ -24,7 +24,7 @@ def get_db_connection():
         cursorclass=pymysql.cursors.DictCursor
     )
 
-# ------------------- 登录 -------------------
+# ------------------- 登录 (管理员) -------------------
 @app.route('/api/login', methods=['POST'])
 def login():
     data = request.json
@@ -38,6 +38,58 @@ def login():
     if admin:
         return jsonify({"code": 200, "msg": "登录成功", "data": admin})
     return jsonify({"code": 400, "msg": "账号或密码错误"})
+
+# ------------------- 登录 (普通用户) -------------------
+@app.route('/api/user/login', methods=['POST'])
+def user_login():
+    data = request.json
+    account = data.get('account')
+    password = data.get('password')
+    conn = get_db_connection()
+    with conn.cursor() as cursor:
+        cursor.execute(
+            "SELECT * FROM reader WHERE account=%s AND password=%s",
+            (account, password)
+        )
+        user = cursor.fetchone()
+    conn.close()
+    if user:
+        return jsonify({"code": 200, "msg": "登录成功", "data": user})
+    return jsonify({"code": 400, "msg": "账号或密码错误"})
+
+# ------------------- 用户注册 -------------------
+@app.route('/api/user/register', methods=['POST'])
+def user_register():
+    d = request.json
+    account = d.get('account', '').strip()
+    password = d.get('password', '').strip()
+    reader_name = d.get('reader_name', '').strip()
+    gender = d.get('gender', '男')
+    phone = d.get('phone', '').strip()
+    id_card = d.get('id_card', '').strip()
+
+    if not account or not password or not reader_name or not phone or not id_card:
+        return jsonify({"code": 400, "msg": "请填写完整信息"})
+
+    conn = get_db_connection()
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute("SELECT reader_id FROM reader WHERE account=%s", (account,))
+            if cursor.fetchone():
+                return jsonify({"code": 400, "msg": "账号已存在"})
+
+            cursor.execute(
+                "INSERT INTO reader(account, password, reader_name, gender, phone, id_card, register_date, status) "
+                "VALUES(%s,%s,%s,%s,%s,%s,CURDATE(),'正常')",
+                (account, password, reader_name, gender, phone, id_card)
+            )
+            conn.commit()
+        return jsonify({"code": 200, "msg": "注册成功，请登录"})
+    except Exception as e:
+        conn.rollback()
+        return jsonify({"code": 500, "msg": "注册失败: " + str(e)})
+    finally:
+        conn.close()
 
 # ------------------- 分类管理 -------------------
 @app.route('/api/category/list')
@@ -126,9 +178,14 @@ def reader_add():
     conn = get_db_connection()
     with conn.cursor() as cursor:
         cursor.execute("""
-            INSERT INTO reader(reader_name, gender, phone, id_card, register_date, status)
-            VALUES(%s,%s,%s,%s,%s,%s)
-        """, (d['reader_name'], d['gender'], d['phone'], d['id_card'], d['register_date'], d['status']))
+            INSERT INTO reader(account, password, reader_name, gender, phone, id_card, register_date, status)
+            VALUES(%s,%s,%s,%s,%s,%s,%s,%s)
+        """, (
+            d.get('account', d.get('phone', '')),
+            d.get('password', '123456'),
+            d['reader_name'], d['gender'], d['phone'],
+            d['id_card'], d['register_date'], d['status']
+        ))
         conn.commit()
     conn.close()
     return jsonify({"code":200,"msg":"添加成功"})
@@ -173,6 +230,22 @@ def borrow_return(id):
         conn.commit()
     conn.close()
     return jsonify({"code":200,"msg":"已归还"})
+
+# ------------------- 按读者ID查询借阅 -------------------
+@app.route('/api/borrow/user/<int:reader_id>')
+def borrow_user_list(reader_id):
+    conn = get_db_connection()
+    with conn.cursor() as cursor:
+        cursor.execute("""
+            SELECT br.*, b.book_name, r.reader_name
+            FROM borrow br
+            LEFT JOIN book b ON br.book_id = b.book_id
+            LEFT JOIN reader r ON br.reader_id = r.reader_id
+            WHERE br.reader_id=%s
+        """, (reader_id,))
+        data = cursor.fetchall()
+    conn.close()
+    return jsonify({"code":200,"data":data})
 
 if __name__ == '__main__':
     app.run(debug=True)

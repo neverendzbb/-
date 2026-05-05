@@ -6,6 +6,57 @@
     <title>图书管理系统 - 登录</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
+    <style>
+        .login-tabs {
+            display: flex;
+            gap: 4px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 20px;
+        }
+        .login-tab {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            background: transparent;
+            color: rgba(255,255,255,0.5);
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .login-tab:hover {
+            color: rgba(255,255,255,0.8);
+            background: rgba(255,255,255,0.05);
+        }
+        .login-tab.active {
+            background: rgba(255,255,255,0.12);
+            color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .register-link {
+            text-align: center;
+            margin-top: 18px;
+            color: rgba(255,255,255,0.4);
+            font-size: 14px;
+        }
+        .register-link a {
+            color: var(--primary-light);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .register-link a:hover {
+            color: white;
+        }
+    </style>
 </head>
 <body class="login-page">
     <div class="login-container">
@@ -14,26 +65,34 @@
                 <i class="fas fa-book"></i>
             </div>
             <h1>图书管理系统</h1>
-            <p>请登录以继续使用系统</p>
+            <p id="loginSubtitle">请登录以继续使用系统</p>
         </div>
         <div class="login-card">
+            <div class="login-tabs">
+                <button class="login-tab active" data-role="admin" onclick="switchRole('admin')">
+                    <i class="fas fa-user-shield"></i> 管理员
+                </button>
+                <button class="login-tab" data-role="user" onclick="switchRole('user')">
+                    <i class="fas fa-user"></i> 普通用户
+                </button>
+            </div>
             <div class="login-error" id="loginError">
                 <i class="fas fa-exclamation-circle"></i>
                 <span id="errorMsg">账号或密码错误</span>
             </div>
             <form id="loginForm" autocomplete="off">
                 <div class="form-group">
-                    <label>管理员账号</label>
+                    <label id="accountLabel">管理员账号</label>
                     <div class="input-wrapper">
                         <i class="fas fa-user"></i>
-                        <input type="text" id="account" placeholder="请输入管理员账号" required>
+                        <input type="text" id="account" placeholder="请输入账号" required>
                     </div>
                 </div>
                 <div class="form-group">
                     <label>登录密码</label>
                     <div class="input-wrapper">
                         <i class="fas fa-lock"></i>
-                        <input type="password" id="password" placeholder="请输入登录密码" required>
+                        <input type="password" id="password" placeholder="请输入密码" required>
                     </div>
                 </div>
                 <button type="submit" class="login-btn" id="loginBtn">
@@ -41,11 +100,99 @@
                     <span>登 录</span>
                 </button>
             </form>
+            <div class="register-link" id="registerLinkArea">
+                还没有账号？<a onclick="openRegisterModal()">立即注册</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 注册弹窗 ========== -->
+    <div class="modal-overlay" id="registerModal">
+        <div class="modal" style="max-width: 560px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-plus"></i> 用户注册</h3>
+                <button class="modal-close" onclick="closeRegisterModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="register-error" id="registerError" style="display:none;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;border-radius:8px;padding:10px 14px;font-size:14px;margin-bottom:16px;text-align:center;">
+                    <i class="fas fa-exclamation-circle"></i> <span id="registerErrorMsg"></span>
+                </div>
+                <form id="registerForm" autocomplete="off">
+                    <div style="font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:12px;letter-spacing:0.5px;">━ 账户信息 ━</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>账号 <span class="required">*</span></label>
+                            <input type="text" class="form-control" id="regAccount" placeholder="请设置登录账号">
+                        </div>
+                        <div class="form-group">
+                            <label>密码 <span class="required">*</span></label>
+                            <input type="password" class="form-control" id="regPassword" placeholder="请设置登录密码">
+                        </div>
+                    </div>
+                    <div style="font-size:13px;font-weight:600;color:var(--text-secondary);margin:16px 0 12px;letter-spacing:0.5px;">━ 个人信息 ━</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>姓名 <span class="required">*</span></label>
+                            <input type="text" class="form-control" id="regName" placeholder="请输入真实姓名">
+                        </div>
+                        <div class="form-group">
+                            <label>性别 <span class="required">*</span></label>
+                            <select class="form-control" id="regGender">
+                                <option value="男">男</option>
+                                <option value="女">女</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>手机号 <span class="required">*</span></label>
+                            <input type="text" class="form-control" id="regPhone" placeholder="请输入手机号">
+                        </div>
+                        <div class="form-group">
+                            <label>身份证号 <span class="required">*</span></label>
+                            <input type="text" class="form-control" id="regIdCard" placeholder="请输入身份证号">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeRegisterModal()">取消</button>
+                <button class="btn btn-primary" id="registerBtn" onclick="submitRegister()">
+                    <i class="fas fa-user-plus"></i> 立即注册
+                </button>
+            </div>
         </div>
     </div>
 
     <script src="js/api.js"></script>
     <script>
+        let currentRole = 'admin';
+
+        function switchRole(role) {
+            currentRole = role;
+            document.querySelectorAll('.login-tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`.login-tab[data-role="${role}"]`).classList.add('active');
+
+            const label = document.getElementById('accountLabel');
+            const subtitle = document.getElementById('loginSubtitle');
+            const registerArea = document.getElementById('registerLinkArea');
+            if (role === 'admin') {
+                label.textContent = '管理员账号';
+                document.getElementById('account').placeholder = '请输入管理员账号';
+                subtitle.textContent = '管理员请登录以管理图书系统';
+                registerArea.style.display = 'none';
+            } else {
+                label.textContent = '用户账号';
+                document.getElementById('account').placeholder = '请输入用户账号';
+                subtitle.textContent = '读者用户请登录以查看图书信息';
+                registerArea.style.display = 'block';
+            }
+            document.getElementById('loginError').classList.remove('show');
+        }
+
+        // 默认隐藏注册链接（管理员）
+        document.getElementById('registerLinkArea').style.display = 'none';
+
         const loginForm = document.getElementById('loginForm');
         const loginBtn = document.getElementById('loginBtn');
         const loginError = document.getElementById('loginError');
@@ -65,10 +212,16 @@
             loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 登录中...';
 
             try {
-                const res = await api.login(account, password);
+                let res;
+                if (currentRole === 'admin') {
+                    res = await api.login(account, password);
+                } else {
+                    res = await api.userLogin(account, password);
+                }
+
                 if (res.code === 200) {
-                    localStorage.setItem('admin', JSON.stringify(res.data));
-                    window.location.href = 'index.html';
+                    localStorage.setItem('currentUser', JSON.stringify({ ...res.data, role: currentRole }));
+                    window.location.href = currentRole === 'admin' ? 'index.html' : 'user.html';
                 } else {
                     showError(res.msg || '账号或密码错误');
                     loginBtn.disabled = false;
@@ -85,6 +238,91 @@
             errorMsg.textContent = msg;
             loginError.classList.add('show');
             setTimeout(() => loginError.classList.remove('show'), 3000);
+        }
+
+        // ==================== 注册功能 ====================
+        function openRegisterModal() {
+            document.getElementById('registerModal').classList.add('show');
+            document.getElementById('registerError').style.display = 'none';
+            document.getElementById('registerForm').reset();
+        }
+
+        function closeRegisterModal() {
+            document.getElementById('registerModal').classList.remove('show');
+        }
+
+        // 点击遮罩关闭
+        document.getElementById('registerModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('registerModal')) closeRegisterModal();
+        });
+
+        // ESC 关闭
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeRegisterModal();
+        });
+
+        async function submitRegister() {
+            const account = document.getElementById('regAccount').value.trim();
+            const password = document.getElementById('regPassword').value.trim();
+            const reader_name = document.getElementById('regName').value.trim();
+            const gender = document.getElementById('regGender').value;
+            const phone = document.getElementById('regPhone').value.trim();
+            const id_card = document.getElementById('regIdCard').value.trim();
+
+            if (!account || !password || !reader_name || !phone || !id_card) {
+                showRegisterError('请填写所有必填字段');
+                return;
+            }
+            if (account.length < 2) {
+                showRegisterError('账号至少2个字符');
+                return;
+            }
+            if (password.length < 4) {
+                showRegisterError('密码至少4个字符');
+                return;
+            }
+            if (!/^1\d{10}$/.test(phone)) {
+                showRegisterError('请输入正确的手机号');
+                return;
+            }
+            if (!/^\d{17}[\dXx]$/.test(id_card)) {
+                showRegisterError('请输入正确的身份证号');
+                return;
+            }
+
+            const btn = document.getElementById('registerBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 注册中...';
+
+            try {
+                const res = await api.userRegister({ account, password, reader_name, gender, phone, id_card });
+                if (res.code === 200) {
+                    showRegisterError('');
+                    alert('注册成功！请登录');
+                    closeRegisterModal();
+                    // 自动切换到用户登录
+                    switchRole('user');
+                    document.getElementById('account').value = account;
+                    document.getElementById('password').value = '';
+                } else {
+                    showRegisterError(res.msg || '注册失败');
+                }
+            } catch (err) {
+                showRegisterError('网络连接失败，请检查服务器');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-user-plus"></i> 立即注册';
+            }
+        }
+
+        function showRegisterError(msg) {
+            const el = document.getElementById('registerError');
+            if (msg) {
+                document.getElementById('registerErrorMsg').textContent = msg;
+                el.style.display = 'block';
+            } else {
+                el.style.display = 'none';
+            }
         }
     </script>
 </body>

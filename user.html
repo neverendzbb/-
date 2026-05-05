@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书管理系统 - 用户端</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="layout">
+        <!-- ========== SIDEBAR ========== -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">
+                    <i class="fas fa-book"></i>
+                </div>
+                <div class="brand-text">
+                    <h2>图书管理系统</h2>
+                    <span>User Portal</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-label">概览</div>
+                <button class="nav-item active" data-section="dashboard">
+                    <i class="fas fa-th-large"></i>
+                    <span>系统首页</span>
+                </button>
+
+                <div class="nav-label">信息浏览</div>
+                <button class="nav-item" data-section="category">
+                    <i class="fas fa-tags"></i>
+                    <span>分类浏览</span>
+                </button>
+                <button class="nav-item" data-section="book">
+                    <i class="fas fa-book-open"></i>
+                    <span>图书浏览</span>
+                </button>
+
+                <div class="nav-label">我的</div>
+                <button class="nav-item" data-section="borrow">
+                    <i class="fas fa-hand-holding-heart"></i>
+                    <span>我的借阅</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="nav-item" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>退出登录</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- ========== MAIN CONTENT ========== -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="page-title">
+                    <h1 id="pageTitle">系统首页</h1>
+                    <p id="pageDesc">图书管理系统概览</p>
+                </div>
+                <div class="header-actions">
+                    <div class="admin-info">
+                        <div class="avatar" id="userAvatar">用</div>
+                        <span class="admin-name" id="userName">用户</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+
+                <!-- ======== DASHBOARD ======== -->
+                <div class="section-panel active" id="panel-dashboard">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon blue"><i class="fas fa-book-open"></i></div>
+                            <div class="stat-info">
+                                <h3 id="statBooks">0</h3>
+                                <p>图书总数</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon purple"><i class="fas fa-tags"></i></div>
+                            <div class="stat-info">
+                                <h3 id="statCategories">0</h3>
+                                <p>分类数量</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon orange"><i class="fas fa-hand-holding-heart"></i></div>
+                            <div class="stat-info">
+                                <h3 id="statMyBorrowing">0</h3>
+                                <p>我的借阅中</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon teal"><i class="fas fa-check-circle"></i></div>
+                            <div class="stat-info">
+                                <h3 id="statMyReturned">0</h3>
+                                <p>已归还</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon red"><i class="fas fa-exclamation-triangle"></i></div>
+                            <div class="stat-info">
+                                <h3 id="statLowStock">0</h3>
+                                <p>库存不足</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon green"><i class="fas fa-user"></i></div>
+                            <div class="stat-info">
+                                <h3 id="statMyInfo">-</h3>
+                                <p>我的状态</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-toolbar">
+                            <h3 style="font-size:16px;font-weight:600;">我的借阅记录</h3>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>图书名称</th>
+                                    <th>借阅日期</th>
+                                    <th>应还日期</th>
+                                    <th>状态</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboardBorrowTable">
+                                <tr>
+                                    <td colspan="4" class="empty-state"><i class="fas fa-inbox"></i>
+                                        <p>暂无数据</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ======== CATEGORY (只读) ======== -->
+                <div class="section-panel" id="panel-category">
+                    <div class="panel-header">
+                        <h2><i class="fas fa-tags"></i> 分类浏览</h2>
+                    </div>
+                    <div class="table-container">
+                        <div class="table-toolbar">
+                            <div class="search-box">
+                                <i class="fas fa-search" style="color:var(--text-light)"></i>
+                                <input type="text" placeholder="搜索分类..." oninput="filterCategoryTable(this.value)">
+                            </div>
+                            <span style="font-size:13px;color:var(--text-secondary);" id="categoryCount">共 0 条</span>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:80px">ID</th>
+                                    <th>分类名称</th>
+                                    <th>描述</th>
+                                </tr>
+                            </thead>
+                            <tbody id="categoryTable">
+                                <tr>
+                                    <td colspan="3" class="empty-state"><i class="fas fa-inbox"></i>
+                                        <p>暂无数据</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ======== BOOK (只读) ======== -->
+                <div class="section-panel" id="panel-book">
+                    <div class="panel-header">
+                        <h2><i class="fas fa-book-open"></i> 图书浏览</h2>
+                    </div>
+                    <div class="table-container">
+                        <div class="table-toolbar">
+                            <div class="search-box">
+                                <i class="fas fa-search" style="color:var(--text-light)"></i>
+                                <input type="text" placeholder="搜索图书名称/作者/ISBN..." oninput="filterBookTable(this.value)">
+                            </div>
+                            <span style="font-size:13px;color:var(--text-secondary);" id="bookCount">共 0 条</span>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:60px">ID</th>
+                                    <th>ISBN</th>
+                                    <th>书名</th>
+                                    <th>作者</th>
+                                    <th>出版社</th>
+                                    <th>价格</th>
+                                    <th>库存</th>
+                                    <th>分类</th>
+                                    <th style="width:80px">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookTable">
+                                <tr>
+                                    <td colspan="9" class="empty-state"><i class="fas fa-inbox"></i>
+                                        <p>暂无数据</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ======== MY BORROW ======== -->
+                <div class="section-panel" id="panel-borrow">
+                    <div class="panel-header">
+                        <h2><i class="fas fa-hand-holding-heart"></i> 我的借阅</h2>
+                    </div>
+                    <div class="table-container">
+                        <div class="table-toolbar">
+                            <div class="search-box">
+                                <i class="fas fa-search" style="color:var(--text-light)"></i>
+                                <input type="text" placeholder="搜索图书名..." oninput="filterBorrowTable(this.value)">
+                            </div>
+                            <span style="font-size:13px;color:var(--text-secondary);" id="borrowCount">共 0 条</span>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:60px">ID</th>
+                                    <th>图书名称</th>
+                                    <th>借阅日期</th>
+                                    <th>应还日期</th>
+                                    <th>归还日期</th>
+                                    <th>状态</th>
+                                    <th style="width:100px">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="borrowTable">
+                                <tr>
+                                    <td colspan="7" class="empty-state"><i class="fas fa-inbox"></i>
+                                        <p>暂无数据</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ========== 借书弹窗 ========== -->
+    <div class="modal-overlay" id="borrowModal">
+        <div class="modal" style="max-width: 440px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-hand-holding-heart"></i> 借阅图书</h3>
+                <button class="modal-close" onclick="closeBorrowModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom:16px;font-size:15px;color:var(--text-secondary);">
+                    确认借阅 <strong id="borrowBookName" style="color:var(--text-primary);"></strong> ？
+                </p>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>借阅日期</label>
+                        <input type="date" class="form-control" id="borrowDate" value="">
+                    </div>
+                    <div class="form-group">
+                        <label>应还日期</label>
+                        <input type="date" class="form-control" id="dueDate" value="">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeBorrowModal()">取消</button>
+                <button class="btn btn-primary" id="confirmBorrowBtn" onclick="confirmBorrow()">
+                    <i class="fas fa-check"></i> 确认借阅
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/user.js"></script>
+</body>
+
+</html>

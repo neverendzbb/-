@@ -10,11 +10,27 @@ async function request(url, options = {}) {
 }
 
 const api = {
-    // 登录
+    // 登录 (管理员)
     login(account, password) {
         return request('/login', {
             method: 'POST',
             body: JSON.stringify({ account, password }),
+        });
+    },
+
+    // 登录 (普通用户)
+    userLogin(account, password) {
+        return request('/user/login', {
+            method: 'POST',
+            body: JSON.stringify({ account, password }),
+        });
+    },
+
+    // 用户注册
+    userRegister(data) {
+        return request('/user/register', {
+            method: 'POST',
+            body: JSON.stringify(data),
         });
     },
 
@@ -72,5 +88,10 @@ const api = {
     },
     borrowReturn(id) {
         return request(`/borrow/return/${id}`);
+    },
+
+    // 按读者ID查询借阅
+    borrowUserList(readerId) {
+        return request(`/borrow/user/${readerId}`);
     },
 };

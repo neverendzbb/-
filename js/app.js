@@ -23,13 +23,13 @@ function formatDate(d) {
 
 // ==================== 初始化 ====================
 document.addEventListener('DOMContentLoaded', () => {
-    const admin = JSON.parse(localStorage.getItem('admin'));
-    if (!admin) {
+    const user = JSON.parse(localStorage.getItem('currentUser'));
+    if (!user || user.role !== 'admin') {
         window.location.href = 'login.html';
         return;
     }
-    document.getElementById('adminName').textContent = admin.account || '管理员';
-    document.getElementById('adminAvatar').textContent = (admin.account || '管')[0];
+    document.getElementById('adminName').textContent = user.account || '管理员';
+    document.getElementById('adminAvatar').textContent = (user.account || '管')[0];
 
     initNavigation();
     loadDashboard();
@@ -99,7 +99,7 @@ function closeModal(id) { document.getElementById(id).classList.remove('show'); 
 
 // ==================== 退出登录 ====================
 function logout() {
-    localStorage.removeItem('admin');
+    localStorage.removeItem('currentUser');
     window.location.href = 'login.html';
 }
 
@@ -353,13 +353,14 @@ function renderReaderTable() {
     document.getElementById('readerCount').textContent = `共 ${filtered.length} 条`;
     const tbody = document.getElementById('readerTable');
     if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="empty-state"><i class="fas fa-inbox"></i><p>暂无数据</p></td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-state"><i class="fas fa-inbox"></i><p>暂无数据</p></td></tr>';
         return;
     }
     tbody.innerHTML = filtered.map(r => `
         <tr>
             <td>${r.reader_id}</td>
             <td><strong>${r.reader_name}</strong></td>
+            <td><code style="background:var(--bg-body);padding:2px 8px;border-radius:4px;font-size:12px;">${r.account || '-'}</code></td>
             <td>${r.gender === '男' ? '<i class="fas fa-mars" style="color:var(--info)"></i>' : '<i class="fas fa-venus" style="color:#ec4899"></i>'} ${r.gender}</td>
             <td>${r.phone}</td>
             <td>${r.id_card}</td>
@@ -377,6 +378,8 @@ function filterReaderTable(val) {
 function openReaderModal() {
     document.getElementById('readerName').value = '';
     document.getElementById('readerGender').value = '男';
+    document.getElementById('readerAccount').value = '';
+    document.getElementById('readerPassword').value = '';
     document.getElementById('readerPhone').value = '';
     document.getElementById('readerIdCard').value = '';
     document.getElementById('readerDate').value = new Date().toISOString().split('T')[0];
@@ -387,17 +390,19 @@ function openReaderModal() {
 async function submitReader() {
     const reader_name = document.getElementById('readerName').value.trim();
     const gender = document.getElementById('readerGender').value;
+    const account = document.getElementById('readerAccount').value.trim();
+    const password = document.getElementById('readerPassword').value.trim() || '123456';
     const phone = document.getElementById('readerPhone').value.trim();
     const id_card = document.getElementById('readerIdCard').value.trim();
     const register_date = document.getElementById('readerDate').value;
     const status = document.getElementById('readerStatus').value;
 
-    if (!reader_name || !phone || !id_card || !register_date) {
+    if (!account || !reader_name || !phone || !id_card || !register_date) {
         showToast('请填写完整信息', 'warning');
         return;
     }
     try {
-        const res = await api.readerAdd({ reader_name, gender, phone, id_card, register_date, status });
+        const res = await api.readerAdd({ account, password, reader_name, gender, phone, id_card, register_date, status });
         if (res.code === 200) {
             showToast('读者添加成功');
             closeModal('readerModal');
@@ -441,9 +446,9 @@ function renderBorrowTable() {
             <td>${formatDate(b.borrow_date) || '-'}</td>
             <td>${formatDate(b.due_date) || '-'}</td>
             <td>${formatDate(b.return_date) || '-'}</td>
-            <td><span class="status-badge ${(b.borrow_status || '').trim() === '借阅中' ? 'borrowed' : 'returned'}">${b.borrow_status}</span></td>
+            <td><span class="status-badge ${(b.borrow_status || '借阅中').trim() === '借阅中' ? 'borrowed' : 'returned'}">${b.borrow_status}</span></td>
             <td class="actions-cell">
-                ${(b.borrow_status || '').trim() === '借阅中' ? `<button class="btn btn-success btn-xs" onclick="returnBook(${b.borrow_id})"><i class="fas fa-check"></i> 归还</button>` : '<span style="color:var(--text-light);font-size:13px;">已完成</span>'}
+                ${(b.borrow_status || '借阅中').trim() === '借阅中' ? `<button class="btn btn-success btn-xs" onclick="returnBook(${b.borrow_id})"><i class="fas fa-check"></i> 归还</button>` : '<span style="color:var(--text-light);font-size:13px;">已完成</span>'}
             </td>
         </tr>
     `).join('');
