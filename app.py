@@ -1,8 +1,17 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 import pymysql
+import datetime
+import json
+
+class CustomJSONEncoder(json.JSONEncoder):
+    def default(self, obj):
+        if isinstance(obj, (datetime.date, datetime.datetime)):
+            return obj.isoformat()
+        return super().default(obj)
 
 app = Flask(__name__)
+app.json_encoder = CustomJSONEncoder
 CORS(app)
 
 # 数据库连接
@@ -100,7 +109,7 @@ def book_delete(id):
         conn.commit()
     conn.close()
     return jsonify({"code":200,"msg":"删除成功"})
- 
+
 # ------------------- 读者管理 -------------------
 @app.route('/api/reader/list')
 def reader_list():

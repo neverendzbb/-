@@ -8,6 +8,19 @@ let currentCategoryFilter = '';
 let currentReaderFilter = '';
 let currentBorrowFilter = '';
 
+// ==================== 工具函数 ====================
+function formatDate(d) {
+    if (!d) return '';
+    if (typeof d === 'string') return d.substring(0, 10);
+    if (d instanceof Date) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+    }
+    return String(d);
+}
+
 // ==================== 初始化 ====================
 document.addEventListener('DOMContentLoaded', () => {
     const admin = JSON.parse(localStorage.getItem('admin'));
@@ -81,6 +94,7 @@ function initModals() {
 }
 
 function openModal(id) { document.getElementById(id).classList.add('show'); }
+
 function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 
 // ==================== 退出登录 ====================
@@ -100,8 +114,8 @@ async function loadDashboard() {
         const borrowData = borrows.data || [];
         const categoryData = categories.data || [];
 
-        const borrowing = borrowData.filter(b => b.borrow_status === '借阅中');
-        const returned = borrowData.filter(b => b.borrow_status === '已归还');
+        const borrowing = borrowData.filter(b => (b.borrow_status || '').trim() === '借阅中');
+        const returned = borrowData.filter(b => (b.borrow_status || '').trim() === '已归还');
         const lowStock = bookData.filter(b => b.stock < 5);
 
         document.getElementById('statBooks').textContent = bookData.length;
@@ -120,9 +134,9 @@ async function loadDashboard() {
                 <tr>
                     <td>${b.book_name || '-'}</td>
                     <td>${b.reader_name || '-'}</td>
-                    <td>${b.borrow_date || '-'}</td>
-                    <td>${b.due_date || '-'}</td>
-                    <td><span class="status-badge ${b.borrow_status === '借阅中' ? 'borrowed' : 'returned'}">${b.borrow_status}</span></td>
+                    <td>${formatDate(b.borrow_date) || '-'}</td>
+                    <td>${formatDate(b.due_date) || '-'}</td>
+                    <td><span class="status-badge ${(b.borrow_status || '').trim() === '借阅中' ? 'borrowed' : 'returned'}">${b.borrow_status}</span></td>
                 </tr>
             `).join('');
         }
@@ -249,7 +263,7 @@ function openBookModal(book) {
     document.getElementById('bookName').value = isEdit ? book.book_name : '';
     document.getElementById('bookAuthor').value = isEdit ? book.author : '';
     document.getElementById('bookPublisher').value = isEdit ? book.publisher : '';
-    document.getElementById('bookPublishDate').value = isEdit ? book.publish_date : '';
+    document.getElementById('bookPublishDate').value = isEdit ? formatDate(book.publish_date) : '';
     document.getElementById('bookPrice').value = isEdit ? book.price : '';
     document.getElementById('bookStock').value = isEdit ? book.stock : '';
 
@@ -349,7 +363,7 @@ function renderReaderTable() {
             <td>${r.gender === '男' ? '<i class="fas fa-mars" style="color:var(--info)"></i>' : '<i class="fas fa-venus" style="color:#ec4899"></i>'} ${r.gender}</td>
             <td>${r.phone}</td>
             <td>${r.id_card}</td>
-            <td>${r.register_date}</td>
+            <td>${formatDate(r.register_date)}</td>
             <td><span class="status-badge ${r.status === '正常' ? 'active' : 'inactive'}">${r.status}</span></td>
         </tr>
     `).join('');
@@ -424,12 +438,12 @@ function renderBorrowTable() {
             <td>${b.borrow_id}</td>
             <td><strong>${b.book_name || '-'}</strong></td>
             <td>${b.reader_name || '-'}</td>
-            <td>${b.borrow_date || '-'}</td>
-            <td>${b.due_date || '-'}</td>
-            <td>${b.return_date || '-'}</td>
-            <td><span class="status-badge ${b.borrow_status === '借阅中' ? 'borrowed' : 'returned'}">${b.borrow_status}</span></td>
+            <td>${formatDate(b.borrow_date) || '-'}</td>
+            <td>${formatDate(b.due_date) || '-'}</td>
+            <td>${formatDate(b.return_date) || '-'}</td>
+            <td><span class="status-badge ${(b.borrow_status || '').trim() === '借阅中' ? 'borrowed' : 'returned'}">${b.borrow_status}</span></td>
             <td class="actions-cell">
-                ${b.borrow_status === '借阅中' ? `<button class="btn btn-success btn-xs" onclick="returnBook(${b.borrow_id})"><i class="fas fa-check"></i> 归还</button>` : '<span style="color:var(--text-light);font-size:13px;">已完成</span>'}
+                ${(b.borrow_status || '').trim() === '借阅中' ? `<button class="btn btn-success btn-xs" onclick="returnBook(${b.borrow_id})"><i class="fas fa-check"></i> 归还</button>` : '<span style="color:var(--text-light);font-size:13px;">已完成</span>'}
             </td>
         </tr>
     `).join('');
